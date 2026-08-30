@@ -44,6 +44,10 @@ ef-syn score --transcript ENST00000399655 --hgvs c.213G>A
 
 # auditable JSON dossier (the SaMD argument)
 ef-syn score --cds-file cds.fasta --hgvs c.213G>A --json
+
+# with the conservation channel (leave-one-gene-out AUC 0.699 -> 0.809)
+ef-syn score --cds-file cds.fasta --hgvs c.213G>A --phylop 4.31
+ef-syn score --cds-file cds.fasta --hgvs c.213G>A --phylop-at chr12:2170000
 ```
 
 Human-readable output:
@@ -65,18 +69,28 @@ EF-Synonymous  ·  c.213G>A  (CACNA1C)
 ```python
 from ef_synonymous import SynonymousSigmaPredictor
 clf = SynonymousSigmaPredictor.load()
-clf.predict_proba(cds, cds_pos=213, ref="G", alt="A")   # 0.688...
-clf.score(cds, 213, "G", "A", gene="CACNA1C")           # full dossier (dict)
+clf.predict_proba(cds, cds_pos=213, ref="G", alt="A")               # 0.688... (2 features)
+clf.predict_proba(cds, 213, "G", "A", phylop=4.31)                  # 0.798... (3 features)
+clf.score(cds, 213, "G", "A", gene="CACNA1C", phylop=4.31)          # full dossier (dict)
 ```
+
+`phylop` is optional. Omit it and you get exactly the v0.2.x numbers; supply it
+and the model switches to three features. The dossier's `conservation` block
+always states which model ran and why.
 
 ### Ensembl VEP plugin
 
 ```bash
 cp vep_plugin/EFSynonymous.pm ~/.vep/Plugins/
 vep -i input.vcf --plugin EFSynonymous
+
+# with conservation (recommended)
+vep -i input.vcf \
+    --custom file=hg38.phyloP100way.bw,short_name=phyloP,format=bigwig,type=exact \
+    --plugin EFSynonymous,phylop_field=phyloP
 ```
 
-Adds `EF_sigma`, `EF_score` and `EF_acmg` to `synonymous_variant` records. The
+Adds `EF_sigma`, `EF_phyloP`, `EF_score` and `EF_acmg` to `synonymous_variant` records. The
 plugin delegates to the CLI (same engine). At scale, the production path is a
 precomputed per-transcript cache or a REST endpoint — this plugin is the
 reference implementation of the integration.
@@ -90,6 +104,22 @@ the dedicated CNN of Paper 1 (AUC 0.709, Turner RNA):
   parameters) over ±10 nt around the variant — local thermodynamic
   destabilization of the mRNA.
 - **is_GtoA:** G>A transition (CpG mutational bias, 2.60× enriched in pathogenic).
+
+**Conservation channel (optional, v0.3.0).** Supply `phylop` — phyloP100way at
+the variant's genomic position — and a three-feature model runs instead.
+Leave-one-gene-out on the same gene-matched set (n=774; 261P/513B; 168 genes):
+
+| model | AUC (leave-one-gene-out) |
+|---|---|
+| σ + G>A | 0.699 |
+| phyloP alone | 0.788 |
+| **σ + G>A + phyloP** | **0.809** |
+
+Conservation adds +0.110 [+0.076, +0.146] over σ+G>A; the physics adds
++0.021 [+0.005, +0.037] over conservation alone. Both are real, but the dominant
+axis is conservation — we say so rather than hiding it. Conservation cannot be
+computed from sequence, so it stays optional: forcing it would break the offline,
+dependency-free inference that defines this package.
 
 Everything runs locally with numpy. Each prediction is reproducible, auditable
 and traceable variant by variant — the **glass-box argument for SaMD/ACMG**.
@@ -141,6 +171,10 @@ ef-syn score --transcript ENST00000399655 --hgvs c.213G>A
 
 # dossier auditable JSON (el argumento SaMD)
 ef-syn score --cds-file cds.fasta --hgvs c.213G>A --json
+
+# con el canal de conservación (AUC leave-one-gene-out 0.699 -> 0.809)
+ef-syn score --cds-file cds.fasta --hgvs c.213G>A --phylop 4.31
+ef-syn score --cds-file cds.fasta --hgvs c.213G>A --phylop-at chr12:2170000
 ```
 
 Salida humana:
@@ -162,18 +196,28 @@ EF-Synonymous  ·  c.213G>A  (CACNA1C)
 ```python
 from ef_synonymous import SynonymousSigmaPredictor
 clf = SynonymousSigmaPredictor.load()
-clf.predict_proba(cds, cds_pos=213, ref="G", alt="A")   # 0.688...
-clf.score(cds, 213, "G", "A", gene="CACNA1C")           # dossier completo (dict)
+clf.predict_proba(cds, cds_pos=213, ref="G", alt="A")            # 0.688... (2 features)
+clf.predict_proba(cds, 213, "G", "A", phylop=4.31)               # 0.798... (3 features)
+clf.score(cds, 213, "G", "A", gene="CACNA1C", phylop=4.31)       # dossier completo (dict)
 ```
+
+`phylop` es opcional. Si lo omites obtienes exactamente los números de v0.2.x; si
+lo aportas, el modelo pasa a tres features. El bloque `conservation` del dossier
+declara siempre qué modelo se usó y por qué.
 
 ### Plugin Ensembl VEP
 
 ```bash
 cp vep_plugin/EFSynonymous.pm ~/.vep/Plugins/
 vep -i input.vcf --plugin EFSynonymous
+
+# con conservación (recomendado)
+vep -i input.vcf \
+    --custom file=hg38.phyloP100way.bw,short_name=phyloP,format=bigwig,type=exact \
+    --plugin EFSynonymous,phylop_field=phyloP
 ```
 
-Añade `EF_sigma`, `EF_score` y `EF_acmg` a las variantes `synonymous_variant`. El
+Añade `EF_sigma`, `EF_phyloP`, `EF_score` y `EF_acmg` a las variantes `synonymous_variant`. El
 plugin delega en la CLI (mismo motor). Para escala, la vía de producción es una
 cache precomputada por transcrito o un endpoint REST — este plugin es la
 implementación de referencia de la integración.
@@ -187,6 +231,23 @@ la CNN dedicada del Paper 1 (AUC 0.709, Turner RNA):
   (parámetros Turner de RNA) en ±10 nt alrededor de la variante — desestabilización
   termodinámica local del mRNA.
 - **is_GtoA:** transición G>A (sesgo mutacional CpG, enriquecido 2.60× en patogénicas).
+
+**Canal de conservación (opcional, v0.3.0).** Si aportas `phylop` — phyloP100way
+en la posición genómica de la variante — corre un modelo de tres features.
+Leave-one-gene-out sobre el mismo conjunto gene-matched (n=774; 261P/513B; 168 genes):
+
+| modelo | AUC (leave-one-gene-out) |
+|---|---|
+| σ + G>A | 0.699 |
+| phyloP sola | 0.788 |
+| **σ + G>A + phyloP** | **0.809** |
+
+La conservación aporta +0.110 [+0.076, +0.146] sobre σ+G>A; la física aporta
++0.021 [+0.005, +0.037] sobre la conservación sola. Las dos cosas son reales,
+pero el eje dominante es la conservación — lo decimos en vez de esconderlo. La
+conservación no se puede calcular desde la secuencia, así que se queda opcional:
+obligarla rompería la inferencia offline y sin dependencias, que es la propiedad
+que define a este paquete.
 
 Todo corre en local con numpy. Cada predicción es reproducible, auditable y
 trazable variante a variante — el **argumento glass-box para SaMD/ACMG**.

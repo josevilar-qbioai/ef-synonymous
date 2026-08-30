@@ -4,6 +4,38 @@ Todas las versiones notables de `ef-synonymous`. Formato basado en
 [Keep a Changelog](https://keepachangelog.com/); versionado
 [SemVer](https://semver.org/).
 
+## [0.3.0] — 2026-08-30
+
+### Added
+- **Canal de conservación (opcional).** `score()` y `predict_proba()` aceptan
+  `phylop=` (phyloP100way, hg38, en la posición genómica de la variante) y usan
+  entonces un modelo de **3 features** (`model_phylop.json`): σ + G>A + phyloP.
+  Leave-one-gene-out sobre el mismo conjunto gene-matched (n=774, 261P/513B,
+  168 genes): **0.699 → 0.809**, Δ +0.110 [+0.076, +0.146], p<1e-4.
+- CLI: `--phylop VALOR` y `--phylop-at chrN:POS` (descarga el valor de la API de
+  UCSC; comodidad interactiva, no vía de producción).
+- Plugin VEP: parámetro `phylop_field=NOMBRE` para leer la conservación de una
+  anotación `--custom`, y campo de salida `EF_phyloP`.
+- Bloque `conservation` en el dossier: declara si se usó conservación, con qué
+  valor y, si no, por qué. El modelo empleado aparece en `model.features`.
+
+### Changed
+- El paquete incluye ahora dos modelos. Sin `phylop`, **el comportamiento es
+  idéntico a 0.2.2** (mismo `model.json`, mismos números: la variante de
+  referencia sigue dando 0.688068). Añadir conservación no mueve en silencio
+  ningún resultado publicado.
+
+### Notes
+- La conservación **no se puede calcular desde la secuencia**: hay que anotarla.
+  Por eso es opcional — obligarla rompería la inferencia offline y sin
+  dependencias, que es la propiedad que define al paquete.
+- Honestidad sobre el reparto de mérito: phyloP sola da 0.788 en ese conjunto.
+  La física aporta **+0.021 [+0.005, +0.037] (p=0.006)** sobre la conservación
+  sola. σ aporta, pero el eje dominante es la conservación.
+- Los umbrales ACMG ilustrativos **no** se han recalibrado para el modelo de 3
+  features; se mantienen porque ambos se entrenan sobre conjuntos gene-matched
+  de escala comparable (~1:2), no porque estén validados.
+
 ## [0.2.2] — 2026-07-24
 
 ### Changed

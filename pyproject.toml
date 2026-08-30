@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ef-synonymous"
-version = "0.2.2"
-description = "Glass-box thermodynamic scoring of synonymous variants (signed stacking ΔΔG + G>A)"
+version = "0.3.0"
+description = "Glass-box scoring of synonymous variants (signed stacking ΔΔG + G>A, optional conservation channel)"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
 authors = [{ name = "Jose Antonio Vilar Sanchez", email = "qmetrika@proton.me" }]
-keywords = ["genomics", "synonymous", "variant", "pathogenicity", "mRNA", "thermodynamics", "ACMG"]
+keywords = ["genomics", "synonymous", "variant", "pathogenicity", "mRNA", "thermodynamics", "conservation", "phyloP", "ACMG"]
 dependencies = ["numpy>=1.20"]
 classifiers = [
   "Development Status :: 4 - Beta",
@@ -37,4 +37,4 @@ ef-syn = "ef_synonymous.cli:main"
 packages = ["ef_synonymous"]
 
 [tool.setuptools.package-data]
-ef_synonymous = ["model.json"]
+ef_synonymous = ["model.json", "model_phylop.json"]

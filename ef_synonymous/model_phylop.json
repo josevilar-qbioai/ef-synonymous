@@ -1,0 +1,22 @@
+{
+  "features": ["sigma_signed", "is_GtoA", "phylop100way"],
+  "coef": [0.2599464116588278, 0.34640785846108146, 1.4040706608605849],
+  "intercept": -0.8368881010022505,
+  "mean": [0.9335142118863047, 0.3488372093023256, 0.8472397962002414],
+  "std": [1.6095579509920228, 0.4766023612074232, 3.0070363974574055],
+  "params": "Turner (RNA)",
+  "window": 128,
+  "local_w": 10,
+  "conservation": "phyloP100way (UCSC hg38), value at the variant genomic position",
+  "version": "v3 2026-08-30",
+  "training": "ClinVar synonymous, confident labels (>=2 stars), gene-matched 1:2 (n=774; 261P/513B; 168 genes)",
+  "auc": {
+    "leave_genes_out": 0.809,
+    "ci95": [0.775, 0.843],
+    "baseline_sigma_GtoA_same_set": 0.699,
+    "phylop_alone_same_set": 0.788,
+    "delta_conservation_over_sigma": {"delta_auc": 0.110, "ci95": [0.076, 0.146], "p_one_sided": 0.0},
+    "delta_physics_over_conservation": {"delta_auc": 0.021, "ci95": [0.005, 0.037], "p_one_sided": 0.0055}
+  },
+  "note": "Three-feature model. Without phyloP at the point of use the package falls back to model.json (sigma+G>A); the score changes and the dossier declares it. ACMG thresholds were NOT recalibrated for this model."
+}
