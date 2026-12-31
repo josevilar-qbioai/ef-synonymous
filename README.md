@@ -129,8 +129,8 @@ uncalibrated ACMG thresholds. Do not use for clinical decisions.
 ### Method and license
 
 Code under the MIT license. The **method** (mRNA nearest-neighbor thermodynamic
-fingerprinting) is covered by patent **P202630522** (OEPM, Spain); commercial use
-of the method may require a separate license.
+fingerprinting) is free to use: a patent application (**P202630522**, OEPM, April
+2026) was filed and is not being pursued, so no separate licence is needed.
 Paper 1: [Zenodo 10.5281/zenodo.20275792](https://doi.org/10.5281/zenodo.20275792).
 
 QMetrika Labs · Jose Antonio Vilar Sánchez.
@@ -257,8 +257,8 @@ ilustrativos y sin calibrar. No usar para decisiones clínicas.
 ### Método y licencia
 
 Código bajo licencia MIT. El **método** (huella termodinámica nearest-neighbor del
-mRNA) está cubierto por la patente **P202630522** (OEPM); su uso comercial puede
-requerir licencia.
+mRNA) es de uso libre: se presentó una solicitud de patente (**P202630522**, OEPM,
+abril de 2026) que no se prosigue, así que no requiere licencia aparte.
 Paper 1: [Zenodo 10.5281/zenodo.20275792](https://doi.org/10.5281/zenodo.20275792).
 
 QMetrika Labs · Jose Antonio Vilar Sánchez.

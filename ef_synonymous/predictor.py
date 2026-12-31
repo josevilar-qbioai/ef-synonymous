@@ -172,7 +172,6 @@ class SynonymousSigmaPredictor:
                 "mean": fit.mean.tolist(), "std": fit.std.tolist(),
                 "training": fit.meta.get("training"), "auc": fit.meta.get("auc"),
                 "reference_cnn_auc": fit.meta.get("reference_cnn_auc"),
-                "patent": "P202630522 (OEPM)",
                 "paper": "Zenodo 10.5281/zenodo.20275792",
             },
             "input": {
