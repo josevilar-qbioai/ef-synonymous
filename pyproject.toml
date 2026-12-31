@@ -9,7 +9,7 @@ description = "Glass-box scoring of synonymous variants (signed stacking ΔΔG +
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
-authors = [{ name = "Jose Antonio Vilar Sanchez", email = "qmetrika@proton.me" }]
+authors = [{ name = "Jose Antonio Vilar Sanchez", email = "info@qmetrika.xyz" }]
 keywords = ["genomics", "synonymous", "variant", "pathogenicity", "mRNA", "thermodynamics", "conservation", "phyloP", "ACMG"]
 dependencies = ["numpy>=1.20"]
 classifiers = [
